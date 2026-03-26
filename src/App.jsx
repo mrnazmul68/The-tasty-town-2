@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Navbar from './Components/Navbar';
 import Hero from './Components/Hero';
 import Menu from './Components/Menu';
@@ -12,6 +12,37 @@ import OrderSuccess from './Pages/OrderSuccess';
 import FoodsOrder from './Pages/FoodsOrder';
 import Profile from './Pages/Profile';
 import Checkout from './Pages/Checkout';
+import Menu1 from './Pages/menu_1';
+import Menu2 from './Pages/menu2';
+import Menu3 from './Pages/Memu3';
+import Menu4 from './Pages/Menu4';
+import Menu5 from './Pages/Menu5';
+import Menu6 from './Pages/Menu6';
+import Menu7 from './Pages/Menu7';
+import Menu8 from './Pages/Menu8';
+
+const VALID_PAGES = new Set([
+  'home',
+  'cart',
+  'sign-in',
+  'profile',
+  'checkout',
+  'foods-order',
+  'order-success',
+  'burger-menu',
+  'chicken-menu',
+  'dessert-menu',
+  'sandwich-menu',
+  'cake-menu',
+  'lassi-menu',
+  'pasta-menu',
+  'noodles-menu',
+]);
+
+const getPageFromHistoryState = (state) => {
+  const page = state?.page;
+  return VALID_PAGES.has(page) ? page : null;
+};
 
 const App = () => {
   const [userProfile, setUserProfile] = useState(() => {
@@ -33,11 +64,22 @@ const App = () => {
     }
   });
   const [cartItems, setCartItems] = useState({});
-  const [activePage, setActivePage] = useState('home');
+  const [activePage, setActivePage] = useState(() => {
+    if (typeof window === 'undefined') {
+      return 'home';
+    }
+
+    const savedPage = window.localStorage.getItem('tastytown-active-page');
+    return savedPage && VALID_PAGES.has(savedPage) ? savedPage : 'home';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [orderedItems, setOrderedItems] = useState([]);
   const [checkoutItems, setCheckoutItems] = useState([]);
   const [lastOrderDetails, setLastOrderDetails] = useState(null);
+  const pageScrollPositionsRef = useRef({});
+  const pendingScrollRestoreRef = useRef(null);
+  const previousActivePageRef = useRef(activePage);
+  const isHandlingPopStateRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -54,6 +96,96 @@ const App = () => {
 
     window.localStorage.removeItem('tastytown-user-profile');
   }, [userProfile]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    window.localStorage.setItem('tastytown-active-page', activePage);
+  }, [activePage]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const historyPage = getPageFromHistoryState(window.history.state);
+
+    if (historyPage !== activePage) {
+      window.history.replaceState({ page: activePage }, '', window.location.href);
+    }
+
+    const handlePopState = (event) => {
+      const nextPage = getPageFromHistoryState(event.state) || 'home';
+      
+      if (typeof window !== 'undefined') {
+        pageScrollPositionsRef.current[previousActivePageRef.current] = window.scrollY;
+      }
+
+      pendingScrollRestoreRef.current = pageScrollPositionsRef.current[nextPage] ?? 0;
+      isHandlingPopStateRef.current = true;
+      setActivePage(nextPage);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    if (isHandlingPopStateRef.current) {
+      isHandlingPopStateRef.current = false;
+      previousActivePageRef.current = activePage;
+      return;
+    }
+
+    const historyPage = getPageFromHistoryState(window.history.state);
+
+    if (historyPage !== activePage) {
+      window.history.pushState({ page: activePage }, '', window.location.href);
+    }
+
+    previousActivePageRef.current = activePage;
+  }, [activePage]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    if (pendingScrollRestoreRef.current !== null) {
+      const nextScrollPosition = pendingScrollRestoreRef.current;
+      pendingScrollRestoreRef.current = null;
+
+      window.requestAnimationFrame(() => {
+        window.scrollTo({
+          top: nextScrollPosition,
+          behavior: 'auto',
+        });
+      });
+    }
+  }, [activePage]);
+
+  const goToPage = (nextPage, options = {}) => {
+    if (typeof window !== 'undefined') {
+      pageScrollPositionsRef.current[activePage] = window.scrollY;
+    }
+
+    if (options.preserveScroll === false) {
+      pendingScrollRestoreRef.current = null;
+    } else {
+      pendingScrollRestoreRef.current = pageScrollPositionsRef.current[nextPage] ?? 0;
+    }
+
+    setActivePage(nextPage);
+  };
 
   const handleAddToCart = (itemId) => {
     setCartItems((current) => ({
@@ -137,7 +269,7 @@ const App = () => {
       return;
     }
 
-    setActivePage('home');
+    goToPage('home', { preserveScroll: false });
 
     window.requestAnimationFrame(() => {
       const section = document.getElementById(sectionId);
@@ -147,18 +279,66 @@ const App = () => {
     });
   };
 
+  const handleMenuSelect = (menuName) => {
+    if (menuName === 'Burger') {
+      goToPage('burger-menu');
+      return;
+    }
+
+    if (menuName === 'Chicken') {
+      goToPage('chicken-menu');
+      return;
+    }
+
+    if (menuName === 'Deserts') {
+      goToPage('dessert-menu');
+      return;
+    }
+
+    if (menuName === 'Sandwich') {
+      goToPage('sandwich-menu');
+      return;
+    }
+
+    if (menuName === 'Cake') {
+      goToPage('cake-menu');
+      return;
+    }
+
+    if (menuName === 'Lassi') {
+      goToPage('lassi-menu');
+      return;
+    }
+
+    if (menuName === 'Pasta') {
+      goToPage('pasta-menu');
+      return;
+    }
+
+    if (menuName === 'Noodles') {
+      goToPage('noodles-menu');
+      return;
+    }
+
+    handleNavigate('Menu');
+  };
+
+  const handleMenuPageBack = () => {
+    goToPage('home');
+  };
+
   const handleOrderNow = () => {
     if (cartProducts.length === 0) {
       return;
     }
 
     setCheckoutItems(cartProducts);
-    setActivePage('checkout');
+    goToPage('checkout');
   };
 
   const handleOrderItem = (item) => {
     setCheckoutItems([{ ...item, quantity: 1 }]);
-    setActivePage('checkout');
+    goToPage('checkout');
   };
 
   const handleSignIn = ({ fullName, email, password, rememberMe }) => {
@@ -175,7 +355,7 @@ const App = () => {
       rememberMe,
       memberSince: '2026',
     });
-    setActivePage('profile');
+    goToPage('profile');
   };
 
   const handleProfileSave = (updatedProfile) => {
@@ -183,7 +363,6 @@ const App = () => {
       ...current,
       ...updatedProfile,
     }));
-    setActivePage('profile');
   };
 
   const handlePlaceOrder = (orderDetails) => {
@@ -209,7 +388,7 @@ const App = () => {
     }
 
     setCheckoutItems([]);
-    setActivePage('order-success');
+    goToPage('order-success');
   };
 
   return (
@@ -217,13 +396,13 @@ const App = () => {
       <Navbar
         activePage={activePage}
         cartCount={cartCount}
-        onCartClick={() => setActivePage('cart')}
-        onHomeClick={() => setActivePage('home')}
-        onSignInClick={() => setActivePage('sign-in')}
-        onProfileClick={() => setActivePage('profile')}
+        onCartClick={() => goToPage('cart')}
+        onHomeClick={() => goToPage('home')}
+        onSignInClick={() => goToPage('sign-in')}
+        onProfileClick={() => goToPage('profile')}
         onLogout={() => {
           setUserProfile(null);
-          setActivePage('home');
+          goToPage('home');
         }}
         onNavigate={handleNavigate}
         searchQuery={searchQuery}
@@ -237,15 +416,15 @@ const App = () => {
           totalAmount={totalAmount}
           onAddToCart={handleAddToCart}
           onRemoveFromCart={handleRemoveFromCart}
-          onContinueShopping={() => setActivePage('home')}
+          onContinueShopping={() => goToPage('home')}
           onOrderNow={handleOrderNow}
         />
       ) : activePage === 'sign-in' ? (
-        <SignIn onBack={() => setActivePage('home')} onSignIn={handleSignIn} />
+        <SignIn onBack={() => goToPage('home')} onSignIn={handleSignIn} />
       ) : activePage === 'profile' ? (
         <Profile
           userProfile={userProfile}
-          onBack={() => setActivePage('home')}
+          onBack={() => goToPage('home')}
           onSave={handleProfileSave}
         />
       ) : activePage === 'checkout' ? (
@@ -253,7 +432,7 @@ const App = () => {
           items={checkoutItems}
           userProfile={userProfile}
           onBack={() => {
-            setActivePage(checkoutItems.length > 1 ? 'cart' : 'foods-order');
+            goToPage(checkoutItems.length > 1 ? 'cart' : 'foods-order');
           }}
           onPlaceOrder={handlePlaceOrder}
         />
@@ -268,7 +447,65 @@ const App = () => {
         <OrderSuccess
           orderedItems={orderedItems}
           orderDetails={lastOrderDetails}
-          onBackHome={() => setActivePage('home')}
+          onBackHome={() => goToPage('home')}
+        />
+      ) : activePage === 'burger-menu' ? (
+        <Menu1
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
+        />
+      ) : activePage === 'chicken-menu' ? (
+        <Menu2
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
+        />
+      ) : activePage === 'dessert-menu' ? (
+        <Menu3
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
+        />
+      ) : activePage === 'sandwich-menu' ? (
+        <Menu4
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
+        />
+      ) : activePage === 'cake-menu' ? (
+        <Menu5
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
+        />
+      ) : activePage === 'lassi-menu' ? (
+        <Menu6 onBack={handleMenuPageBack} />
+      ) : activePage === 'pasta-menu' ? (
+        <Menu7
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
+        />
+      ) : activePage === 'noodles-menu' ? (
+        <Menu8
+          cartItems={cartItems}
+          onAddToCart={handleAddToCart}
+          onRemoveFromCart={handleRemoveFromCart}
+          onOrderItem={handleOrderItem}
+          onBack={handleMenuPageBack}
         />
       ) : (
         <>
@@ -280,10 +517,10 @@ const App = () => {
             onRemoveFromCart={handleRemoveFromCart}
           />
           <Hero
-            onOrderNow={() => setActivePage('foods-order')}
+            onOrderNow={() => goToPage('foods-order')}
             onExploreMenu={() => handleNavigate('Menu')}
           />
-          <Menu />
+          <Menu onMenuSelect={handleMenuSelect} />
           <TopFood
             cartItems={cartItems}
             onAddToCart={handleAddToCart}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { menu_list } from '../assets/assets';
 
-const Menu = () => {
+const Menu = ({ onMenuSelect }) => {
   return (
     <section id="menu" className="scroll-mt-24 py-12 sm:py-16">
       <div className="mb-8 space-y-3  sm:mb-10">
@@ -19,7 +19,16 @@ const Menu = () => {
         {menu_list.map((item) => (
           <div
             key={item.menu_name}
-            className="group rounded-3xl border border-white/10 bg-white/5 p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-orange-500/60 hover:bg-white/8"
+            role="button"
+            tabIndex={0}
+            onClick={() => onMenuSelect?.(item.menu_name)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onMenuSelect?.(item.menu_name);
+              }
+            }}
+            className="group cursor-pointer rounded-3xl border border-white/10 bg-white/5 p-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-orange-500/60 hover:bg-white/8"
           >
             <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-full bg-white/5 sm:h-28 sm:w-28">
               <img

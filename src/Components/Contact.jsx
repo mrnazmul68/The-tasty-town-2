@@ -23,34 +23,6 @@ const Contact = () => {
       </div>
 
       <div className="grid gap-6 md:grid-cols-[1fr_1.1fr]">
-        <div className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 text-orange-400">
-              <FiMapPin className="text-xl" />
-              <h3 className="text-xl font-semibold text-white">Location</h3>
-            </div>
-            <p className="text-sm leading-7 text-slate-300 sm:text-base">
-              Khila Uttorbazar, Monohorgong, Comilla
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="text-xl font-semibold text-white">Social Media</h3>
-            <div className="flex flex-wrap gap-3">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="flex items-center gap-3 rounded-full border border-white/10 bg-black/30 px-4 py-3 text-sm font-medium transition-colors duration-200 hover:border-orange-500 hover:text-orange-400"
-                >
-                  <link.icon className="text-base" />
-                  {link.name}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-
         <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
           <div className="mb-5 flex items-center gap-3 text-orange-400">
             <FiMessageSquare className="text-xl" />
@@ -82,6 +54,34 @@ const Contact = () => {
               </button>
             </div>
           </form>
+        </div>
+
+        <div className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 text-orange-400">
+              <FiMapPin className="text-xl" />
+              <h3 className="text-xl font-semibold text-white">Location</h3>
+            </div>
+            <p className="text-sm leading-7 text-slate-300 sm:text-base">
+              Khila Uttorbazar, Monohorgong, Comilla
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <h3 className="text-xl font-semibold text-white">Social Media</h3>
+            <div className="flex flex-wrap gap-3">
+              {socialLinks.map((link) => (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  className="flex items-center gap-3 rounded-full border border-white/10 bg-black/30 px-4 py-3 text-sm font-medium transition-colors duration-200 hover:border-orange-500 hover:text-orange-400"
+                >
+                  <link.icon className="text-base" />
+                  {link.name}
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

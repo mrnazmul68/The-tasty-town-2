@@ -1,25 +1,17 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 
 const Profile = ({ userProfile, onBack, onSave }) => {
   const [formData, setFormData] = useState(() => ({
-    fullName: userProfile?.fullName || 'Food Lover',
-    email: userProfile?.email || 'guest@tastytown.com',
-    phone: userProfile?.phone || '+880 1700-000000',
-    address: userProfile?.address || '12 Food Street, Dhaka',
+    fullName: userProfile?.fullName || '',
+    email: userProfile?.email || '',
+    phone: userProfile?.phone || '',
+    address: userProfile?.address || '',
     photo: userProfile?.photo || null,
   }));
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef(null);
 
-  useEffect(() => {
-    setFormData({
-      fullName: userProfile?.fullName || 'Food Lover',
-      email: userProfile?.email || 'guest@tastytown.com',
-      phone: userProfile?.phone || '+880 1700-000000',
-      address: userProfile?.address || '12 Food Street, Dhaka',
-      photo: userProfile?.photo || null,
-    });
-  }, [userProfile]);
+
 
   const initials = useMemo(() => {
     return formData.fullName
@@ -40,6 +32,7 @@ const Profile = ({ userProfile, onBack, onSave }) => {
   const handleSubmit = (event) => {
     event.preventDefault();
     onSave(formData);
+    onBack();
   };
 
   const handlePhotoUpload = (event) => {
@@ -98,7 +91,7 @@ const Profile = ({ userProfile, onBack, onSave }) => {
               <p className="text-sm font-semibold uppercase tracking-[0.3em] text-orange-500">
                 My Profile
               </p>
-              <h2 className="text-3xl font-bold">{formData.fullName}</h2>
+              <h2 className="text-3xl font-bold">{formData.fullName || 'Your Profile'}</h2>
               <p className="text-sm text-slate-300">
                 Update your personal info and profile photo anytime.
               </p>
@@ -151,6 +144,7 @@ const Profile = ({ userProfile, onBack, onSave }) => {
               required
               value={formData.fullName}
               onChange={(event) => handleChange('fullName', event.target.value)}
+              placeholder="Enter your full name"
               className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none transition-colors duration-200 placeholder:text-slate-500 focus:border-orange-500"
             />
           </label>
@@ -162,6 +156,7 @@ const Profile = ({ userProfile, onBack, onSave }) => {
               required
               value={formData.email}
               onChange={(event) => handleChange('email', event.target.value)}
+              placeholder="Enter your email address"
               className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none transition-colors duration-200 placeholder:text-slate-500 focus:border-orange-500"
             />
           </label>
@@ -172,6 +167,7 @@ const Profile = ({ userProfile, onBack, onSave }) => {
               type="tel"
               value={formData.phone}
               onChange={(event) => handleChange('phone', event.target.value)}
+              placeholder="Enter your phone number"
               className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none transition-colors duration-200 placeholder:text-slate-500 focus:border-orange-500"
             />
           </label>
@@ -182,14 +178,15 @@ const Profile = ({ userProfile, onBack, onSave }) => {
               type="text"
               value={formData.address}
               onChange={(event) => handleChange('address', event.target.value)}
+              placeholder="Enter your delivery address"
               className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm outline-none transition-colors duration-200 placeholder:text-slate-500 focus:border-orange-500"
             />
           </label>
 
           <div className="sm:col-span-2 flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-slate-300">
             <p className="font-semibold text-white">Profile preview</p>
-            <p>Name: {formData.fullName}</p>
-            <p>Email: {formData.email}</p>
+            <p>Name: {formData.fullName || 'Not added yet'}</p>
+            <p>Email: {formData.email || 'Not added yet'}</p>
             <p>Phone: {formData.phone || 'Not added yet'}</p>
             <p>Address: {formData.address || 'Not added yet'}</p>
             <p>Photo: {formData.photo ? 'Added' : 'Not added yet'}</p>

@@ -29,6 +29,8 @@ const Navbar = ({
   const [activeSection, setActiveSection] = useState('Home');
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const searchContainerRef = useRef(null);
+  const desktopSearchInputRef = useRef(null);
+  const mobileSearchInputRef = useRef(null);
   const profileMenuRef = useRef(null);
 
   const userInitials = userProfile?.fullName
@@ -42,6 +44,7 @@ const Navbar = ({
     const handleClickOutside = (event) => {
       if (
         isSearchOpen &&
+        !searchQuery.trim() &&
         searchContainerRef.current &&
         !searchContainerRef.current.contains(event.target)
       ) {
@@ -62,7 +65,33 @@ const Navbar = ({
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isProfileMenuOpen, isSearchOpen]);
+  }, [isProfileMenuOpen, isSearchOpen, searchQuery]);
+
+  useEffect(() => {
+    if (!isSearchOpen) {
+      return;
+    }
+
+    const activeInput = window.innerWidth >= 768
+      ? desktopSearchInputRef.current
+      : mobileSearchInputRef.current;
+
+    activeInput?.focus();
+  }, [isSearchOpen]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !searchQuery.trim()) {
+        setIsSearchOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [searchQuery]);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -75,7 +104,9 @@ const Navbar = ({
       } else if (currentScrollY > lastScrollY) {
         setIsVisible(false);
         setIsMenuOpen(false);
-        setIsSearchOpen(false);
+        if (!searchQuery.trim()) {
+          setIsSearchOpen(false);
+        }
         setIsProfileMenuOpen(false);
       } else {
         setIsVisible(true);
@@ -89,51 +120,71 @@ const Navbar = ({
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
-  }, []);
+  }, [searchQuery]);
 
   useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+
     if (activePage !== 'home') {
       return undefined;
     }
 
-    const sectionEntries = Object.entries(sectionMap);
-    const sections = sectionEntries
-      .map(([item, id]) => {
-        const element = document.getElementById(id);
-        return element ? { item, element } : null;
-      })
-      .filter(Boolean);
+    const updateActiveSection = () => {
+      const viewportTarget = 140;
+      const sections = Object.entries(sectionMap)
+        .map(([item, id]) => {
+          const element = document.getElementById(id);
 
-    if (sections.length === 0) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((left, right) => right.intersectionRatio - left.intersectionRatio);
-
-        if (visibleEntries.length > 0) {
-          const visibleSection = sections.find(
-            ({ element }) => element === visibleEntries[0].target
-          );
-
-          if (visibleSection) {
-            setActiveSection(visibleSection.item);
+          if (!element) {
+            return null;
           }
-        }
-      },
-      {
-        rootMargin: '-35% 0px -45% 0px',
-        threshold: [0.2, 0.35, 0.5, 0.7],
-      }
-    );
 
-    sections.forEach(({ element }) => observer.observe(element));
+          const rect = element.getBoundingClientRect();
+          return {
+            item,
+            top: rect.top,
+            bottom: rect.bottom,
+            distance: Math.abs(rect.top - viewportTarget),
+          };
+        })
+        .filter(Boolean);
+
+      if (sections.length === 0) {
+        return;
+      }
+
+      if (window.scrollY <= 40) {
+        setActiveSection('Home');
+        return;
+      }
+
+      const visibleSection = sections.find(
+        (section) => section.top <= viewportTarget && section.bottom >= viewportTarget
+      );
+
+      if (visibleSection) {
+        setActiveSection(visibleSection.item);
+        return;
+      }
+
+      const closestSection = sections.sort(
+        (left, right) => left.distance - right.distance
+      )[0];
+
+      if (closestSection) {
+        setActiveSection(closestSection.item);
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
 
     return () => {
-      observer.disconnect();
+      window.removeEventListener('scroll', updateActiveSection);
+      window.removeEventListener('resize', updateActiveSection);
     };
   }, [activePage]);
 
@@ -213,15 +264,33 @@ const Navbar = ({
               </button>
 
               <div className="hidden items-center gap-2 md:flex">
-                {isSearchOpen && (
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(event) => onSearchChange(event.target.value)}
-                    placeholder="Search foods..."
-                    className="w-52 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm outline-none transition-colors duration-200 placeholder:text-slate-500 focus:border-orange-500"
-                  />
-                )}
+                <div
+                  className={`overflow-hidden transition-all duration-300 ${
+                    isSearchOpen ? 'w-60 opacity-100 lg:w-72' : 'w-0 opacity-0'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2">
+                    <FiSearch className="text-base text-slate-400" />
+                    <input
+                      ref={desktopSearchInputRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(event) => onSearchChange(event.target.value)}
+                      placeholder="Search foods or category..."
+                      className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500"
+                    />
+                    {searchQuery.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => onSearchChange('')}
+                        className="text-slate-400 transition-colors duration-200 hover:text-orange-400"
+                        aria-label="Clear search"
+                      >
+                        <FiX className="text-base" />
+                      </button>
+                    )}
+                  </div>
+                </div>
                 <button
                   type="button"
                   aria-label="Search"
@@ -233,15 +302,26 @@ const Navbar = ({
               </div>
 
               {isSearchOpen && (
-                <div className="absolute right-0 top-full z-40 mt-2 flex w-[min(18rem,calc(100vw-2rem))] items-center gap-2 rounded-2xl border border-white/10 bg-neutral-950/95 px-3 py-2 shadow-xl backdrop-blur md:hidden">
+                <div className="absolute left-1/2 top-full z-40 mt-3 flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 items-center gap-2 rounded-2xl border border-white/10 bg-neutral-950/95 px-3 py-3 shadow-xl backdrop-blur md:hidden">
                   <FiSearch className="text-lg text-slate-400" />
                   <input
+                    ref={mobileSearchInputRef}
                     type="text"
                     value={searchQuery}
                     onChange={(event) => onSearchChange(event.target.value)}
-                    placeholder="Search foods..."
+                    placeholder="Search foods or category..."
                     className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500"
                   />
+                  {searchQuery.trim() && (
+                    <button
+                      type="button"
+                      onClick={() => onSearchChange('')}
+                      className="text-slate-400 transition-colors duration-200 hover:text-orange-400"
+                      aria-label="Clear search"
+                    >
+                      <FiX className="text-base" />
+                    </button>
+                  )}
                 </div>
               )}
             </div>

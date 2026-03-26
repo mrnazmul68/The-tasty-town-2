@@ -84,11 +84,11 @@ export const assets = {
 
 export const menu_list = [
     {
-        menu_name: "Salad",
+        menu_name: "Burger",
         menu_image: menu_1
     },
     {
-        menu_name: "Rolls",
+        menu_name: "Chicken",
         menu_image: menu_2
     },
     {
@@ -104,7 +104,7 @@ export const menu_list = [
         menu_image: menu_5
     },
     {
-        menu_name: "Pure Veg",
+        menu_name: "Lassi",
         menu_image: menu_6
     },
     {
@@ -117,6 +117,54 @@ export const menu_list = [
     }]
 
 export const food_list = [
+    {
+        _id: "33",
+        name: "Classic Beef Burger",
+        image: food_13,
+        price: 16,
+        description: "Juicy beef patty with lettuce, tomato, onion, and our house burger sauce",
+        category: "Burger"
+    },
+    {
+        _id: "34",
+        name: "Cheese Blast Burger",
+        image: food_14,
+        price: 18,
+        description: "Loaded with melted cheddar, crispy onions, and a soft toasted bun",
+        category: "Burger"
+    },
+    {
+        _id: "35",
+        name: "Chicken Crunch Burger",
+        image: food_15,
+        price: 15,
+        description: "Crispy chicken fillet burger with pickles, slaw, and smoky mayo",
+        category: "Burger"
+    },
+    {
+        _id: "36",
+        name: "Double Patty Burger",
+        image: food_16,
+        price: 22,
+        description: "Two stacked patties, double cheese, caramelized onions, and special sauce",
+        category: "Burger"
+    },
+    {
+        _id: "37",
+        name: "Spicy Zinger Burger",
+        image: food_7,
+        price: 17,
+        description: "A fiery chicken burger with jalapenos, pepper sauce, and crunchy lettuce",
+        category: "Burger"
+    },
+    {
+        _id: "38",
+        name: "BBQ Smoke Burger",
+        image: food_8,
+        price: 19,
+        description: "Smoky BBQ glazed patty finished with onion rings and creamy slaw",
+        category: "Burger"
+    },
     {
         _id: "1",
         name: "Greek salad",
